@@ -71,6 +71,17 @@ async function signAndWait(page: Page): Promise<void> {
   // The badge is only rendered once the walk has returned to node 0, so waiting
   // for it is waiting for the animation to finish. A ring of 11 takes ~3.5s.
   await expect(page.locator('.chain-badge')).toBeVisible({ timeout: 20_000 });
+  // The badge is NOT the end of the run. `state.ex1Busy` stays true past it,
+  // and the signer dropdown's handler retracts the Exhibit 1 verdict while it
+  // is true -- correctly, because an in-flight signature is bound to the old
+  // signer. So a test that changed the dropdown here was exercising the
+  // retraction path rather than the one it names, and read a cleared ring
+  // whenever the machine was loaded enough to still be inside that window:
+  // `fullyParallel` failed 3 runs out of 3 on one test, `--workers=1` passed
+  // 17 of 17, and CI failed all three retries. `#ex1-run` carries
+  // `disabled aria-busy="true"` for exactly the busy interval, so waiting for
+  // it to be enabled is waiting for the signature to be genuinely finished.
+  await expect(page.locator('#ex1-run')).toBeEnabled({ timeout: 20_000 });
 }
 
 async function setRingSize(page: Page, size: number): Promise<void> {
