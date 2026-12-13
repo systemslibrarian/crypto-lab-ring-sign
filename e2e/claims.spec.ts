@@ -205,12 +205,12 @@ test('the verifier sees a valid signature that names no signer', async ({ page }
   expect(await markedChipIndex(page)).toBe(-1);
   await expect(page.locator('.closed-tag')).toHaveCount(0);
   await expect(line(page, 1, 1)).toHaveText(
-    'Signer clue to verifier: none (all members satisfy the challenge chain equation)',
+    'Signer field in verifier transcript: none. Signer ambiguity is computational under DDH in the random-oracle model, not proved by field shape alone.',
   );
 
-  // Every rendered response has the identical shape — same label form, same
-  // truncation, no extra annotation on one of them. Structural indistinguish-
-  // ability is the visual form of the anonymity claim.
+  // Every rendered response has the same canonical field shape. That is a UI
+  // fact, not an anonymity proof; the page separately states the conditional
+  // computational claim and its assumptions.
   const chips = await responseChips(page);
   expect(chips).toHaveLength(5);
   for (const chip of chips) {
@@ -251,6 +251,8 @@ test("the verifier's view withholds every disclosure, not just the ring highligh
   await expect(page.locator('.view-switch-note')).toHaveText(
     'The signer highlight is hidden — this is exactly what a verifier can see.',
   );
+  await expect(page.locator('#signer-select')).toHaveCount(0);
+  await expect(page.locator('.privileged-control-note')).toContainText('omitted from the verifier view');
 
   // Regression: the highlight was hidden but the response grid still carried the
   // "closed with secret" tag and the reveal note still read "The secret closed
@@ -272,6 +274,17 @@ test("the verifier's view withholds every disclosure, not just the ring highligh
   await expect(page.locator('#ex1-reveal-signer')).toBeEnabled();
   expect(await markedChipIndex(page)).toBe(2);
   expect(await markedNodeIndex(page)).toBe(2);
+});
+
+test('the literature boundaries scope signer ambiguity and the hash-to-curve profile', async ({ page }) => {
+  await signAndWait(page);
+  await expect(page.locator('#ex1 .badge')).toHaveText('Computational signer ambiguity');
+  await expect(page.locator('.responses-note')).toContainText('Matching field shape is not an anonymity proof');
+  await expect(page.locator('.responses-note')).toContainText('DDH in the random-oracle model');
+  const explainer = page.locator('#ex1 details.explainer');
+  await explainer.locator('summary').click();
+  await expect(explainer).toContainText('hashToCurve() call already returns a subgroup-cleared point');
+  await expect(explainer).toContainText('not claimed to be byte-for-byte RFC suite output');
 });
 
 test('the revealed slot follows the signature on screen, not the signer dropdown', async ({
@@ -437,7 +450,7 @@ test('the ledger rejects the repeat key image and accepts distinct ones', async 
   // Linkability without identification: the ledger names messages and images,
   // never a ring member. (README: "without ever revealing which ring member
   // signed".) The prover-side narration lives outside this block.
-  const ledger = await text(page.locator('.ledger'));
+  const ledger = await text(page.locator('#ex2 > .ledger'));
   const memberIds = await page.locator('#signer-select option').allTextContents();
   for (const id of memberIds) expect(ledger).not.toContain(id.trim());
 

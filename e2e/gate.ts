@@ -238,8 +238,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
     "reduced motion must clamp the shared bar's transitions"
   ).toBeLessThan(0.001);
 
-  // ── Five exhibits plus the preamble ──────────────────────────────────────
-  await expect(page.locator('#app section.panel')).toHaveCount(6);
+  // ── Five exhibits plus the preamble and final Challenge ─────────────────
+  await expect(page.locator('#app section.panel')).toHaveCount(7);
   await expect(page.locator('#app .cl-hero-title')).toHaveText('Ring Signatures');
 
   // ── Exhibit 1 defaults ───────────────────────────────────────────────────
@@ -261,7 +261,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   await expect(page.locator('#ex2-message-b')).toHaveValue('Spend output #a1 again');
   await expect(page.locator('#ex2-signer-b')).toHaveValue('1');
   await expect(page.locator('#ex2-reset')).toBeDisabled();
-  await expect(page.locator('.ledger')).toHaveCount(0);
+  await expect(page.locator('#ex2 > .ledger')).toHaveCount(0);
 
   // ── Exhibit 3: no sweep run, so the chart is a prompt ────────────────────
   await expect(page.locator('.scatter')).toHaveCount(0);
@@ -942,7 +942,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scanAt('the same signer spends twice — double-spend rejected');
 
   await page.locator('#ex2-reset').click();
-  await expect(page.locator('.ledger')).toHaveCount(0);
+  await expect(page.locator('#ex2 > .ledger')).toHaveCount(0);
   await expect(page.locator('#ex2-reset')).toBeDisabled();
   await scanAt('ledger cleared');
 

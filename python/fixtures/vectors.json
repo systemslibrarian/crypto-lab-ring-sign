@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "single_0": {
+    "ring": [
+      {"id": "M1", "publicKeyHex": "435dc01c77885958a2db2084a8379a22521e53646cc6c9858330bfae032b617b"},
+      {"id": "M2", "publicKeyHex": "01f85f6635e42d4b5cbcbe1f399412871ba3fff7668cd480759fbb76b618f92c"}
+    ],
+    "c0Hex": "0f0fdba05190911cd2e003b86559f91d0b1be3af049da25f0176fc535f1d421e",
+    "responsesHex": ["07e1cd41e4b4a413fe4085d9a124e68d5dee09a45882af8678d4b9381e55154c", "0e005e4476f590592b0fb2e4be5a7d8fbc27daceefcae2c70eb36057f438e22e"],
+    "keyImageHex": "335001b1df4cdb03d8c03fb3863a1a54ae5f398bb3bca40bccce271d5205ab1b",
+    "message": "single transcript"
+  },
+  "single_1": {
+    "ring": [
+      {"id": "M1", "publicKeyHex": "435dc01c77885958a2db2084a8379a22521e53646cc6c9858330bfae032b617b"},
+      {"id": "M2", "publicKeyHex": "01f85f6635e42d4b5cbcbe1f399412871ba3fff7668cd480759fbb76b618f92c"}
+    ],
+    "c0Hex": "08767525a8c07d42fb0c6c9dd1d6b9fa2ebb6f124d79d56bcaff7831466baab7",
+    "responsesHex": ["0fb51df837f63588d1ea5660db38e7d944fb2f01d12d3d1ff35fbe6d7bd06bda", "08e6d2a4e7a7bb6dc03eb696d8ad6bcafc960c324ea9d78554650f266df22519"],
+    "keyImageHex": "f7a56b474b3880f0cf93fbd2b43f316060807dd4e3a4d5a10bd0b55e90044bf3",
+    "message": "single transcript"
+  },
+  "reference": {
+    "ring": [
+      {"id": "M1", "publicKeyHex": "435dc01c77885958a2db2084a8379a22521e53646cc6c9858330bfae032b617b"},
+      {"id": "M2", "publicKeyHex": "01f85f6635e42d4b5cbcbe1f399412871ba3fff7668cd480759fbb76b618f92c"}
+    ],
+    "c0Hex": "07debeb55bfd62ef19d21caec2e1fab1d0a5c4d727d87be47f514cb1b8bb393e",
+    "responsesHex": ["075ed951715b7055787296be00a5b91121a01cb2a023fa6f8acf32c5a0e6cf51", "03fa906928c20f6bf9b70197faf3c47020e776814498facb477fca26fb2c43c9"],
+    "keyImageHex": "335001b1df4cdb03d8c03fb3863a1a54ae5f398bb3bca40bccce271d5205ab1b",
+    "message": "reference spend"
+  },
+  "linked_same": {
+    "ring": [
+      {"id": "M1", "publicKeyHex": "435dc01c77885958a2db2084a8379a22521e53646cc6c9858330bfae032b617b"},
+      {"id": "M2", "publicKeyHex": "01f85f6635e42d4b5cbcbe1f399412871ba3fff7668cd480759fbb76b618f92c"}
+    ],
+    "c0Hex": "02b554ee7f6b4e96c7d6b47d34e600f5076c02933a270f3c08188bc19db2e247",
+    "responsesHex": ["0e41fe400bffe491a193f3e4562bd934ca56276d3b7dd33318996645f3b61d70", "0724c7981639af5dde9ba275dea3556883e5e7546ed6778ae2fac8900258f7f5"],
+    "keyImageHex": "335001b1df4cdb03d8c03fb3863a1a54ae5f398bb3bca40bccce271d5205ab1b",
+    "message": "challenge spend"
+  },
+  "linked_different": {
+    "ring": [
+      {"id": "M1", "publicKeyHex": "435dc01c77885958a2db2084a8379a22521e53646cc6c9858330bfae032b617b"},
+      {"id": "M2", "publicKeyHex": "01f85f6635e42d4b5cbcbe1f399412871ba3fff7668cd480759fbb76b618f92c"}
+    ],
+    "c0Hex": "0871df03e8d05d07d6b4d58245135e469470152b4bc08e105497af9d61b41bda",
+    "responsesHex": ["04f92a00d5bba175ac6cd55c4713959d003ce513c71272a71716b02c8108b2ef", "0f55ac318ef72ca41a38bc6ff4c411e7f4c6605317c7d9c11bc45f6f7789436e"],
+    "keyImageHex": "f7a56b474b3880f0cf93fbd2b43f316060807dd4e3a4d5a10bd0b55e90044bf3",
+    "message": "challenge spend"
+  }
+}

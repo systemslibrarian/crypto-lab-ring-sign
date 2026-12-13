@@ -168,8 +168,11 @@ const HASH_TO_POINT_DST = 'crypto-lab-ring-sign:LSAG:H2P:v1';
 const hashPoint = (point: typeof BASE): typeof BASE => {
   const dst = utf8(HASH_TO_POINT_DST);
   const hp = ed25519_hasher.hashToCurve(point.toBytes(), { DST: dst }) as typeof BASE;
-  // Work in the prime-order subgroup so key images are torsion-free by
-  // construction (verifyLsag also rejects any torsion component defensively).
+  // The pinned RFC 9380 implementation already clears the cofactor. This
+  // additional multiplication is retained as this teaching profile's explicit
+  // compatibility step from the earlier lab implementation. It therefore does
+  // not claim byte-for-byte suite output; both signer and verifier consistently
+  // use this documented profile. verifyLsag also rejects torsion defensively.
   return hp.clearCofactor();
 };
 

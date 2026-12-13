@@ -1,4 +1,5 @@
 import './style.css';
+import 'crypto-lab-hidden-bit/experiments/style.css';
 import {
   detectKeyImageReuse,
   generateRingMembers,
@@ -24,11 +25,23 @@ import {
   type GroupSignature,
   type PseudonymLinkage
 } from './group';
+import { mountRingChallenge } from './student-challenge';
+import { readingSectionMarkup } from './reading';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) {
   throw new Error('Missing #app element');
 }
+
+let challengeWorkspace: { dispose(): void } | undefined;
+const challengeHashes = new Set(['#challenge', '#student-adversary', '#attack-challenge']);
+const activateChallengeHash = (): void => {
+  const sharedProgram = location.hash.startsWith('#share=');
+  if (!sharedProgram && !challengeHashes.has(location.hash)) return;
+  if (!sharedProgram && location.hash !== '#challenge') history.replaceState(null, '', '#challenge');
+  requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
+};
+window.addEventListener('hashchange', activateChallengeHash);
 
 type PerfSample = {
   ringSize: number;
@@ -718,6 +731,8 @@ const scatterPlot = (samples: PerfSample[]): string => {
 };
 
 const render = (): void => {
+  challengeWorkspace?.dispose();
+  challengeWorkspace = undefined;
   const latestSig = state.ex1Signature;
   // Everything the page claims a verifier can see is rendered from this, which
   // structurally lacks signerIndex. The privileged index is available only when
@@ -744,13 +759,15 @@ const render = (): void => {
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">Ring Signatures</h1>
           <p class="cl-hero-sub">LSAG · key-image linkable · vs. group signatures</p>
-          <p class="cl-hero-desc">Sign a message as one of several ring members and watch the verifier confirm the signature closes without learning which member signed — then reuse a key to expose the linkable key image and compare it with a manager-issued credential that uses a stable pseudonym.</p>
+          <p class="cl-hero-desc">Sign a message as one of several ring members and watch the verifier confirm the signature while signer ambiguity remains computational under the stated LSAG model — then reuse a key to expose the linkable key image and compare it with a manager-issued credential that uses a stable pseudonym.</p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
           <p class="cl-hero-why-text">Ring signatures give Monero-style spend privacy: membership is provable, the signer stays hidden. Key images stop double-spends without breaking anonymity, and the separate credential model shows who can link repeat signatures and who can look up the enrolled name.</p>
         </aside>
       </header>
+
+      <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
       ${state.error ? `<section class="panel error" role="alert" aria-live="assertive">${escapeHtml(state.error)}</section>` : ''}
 
@@ -781,10 +798,10 @@ const render = (): void => {
         <p class="preamble-foot">A "<em>scalar</em>" below just means a number modulo the curve order — the raw material every response is made of. "<em>LSAG</em>" is the specific ring-signature recipe (Linkable Spontaneous Anonymous Group) this lab implements.</p>
       </section>
 
-      <section class="panel" aria-labelledby="ex1-title">
+      <section class="panel" id="ex1" aria-labelledby="ex1-title">
         <div class="panel-head">
           <h2 id="ex1-title">Exhibit 1 — The Ring</h2>
-          <span class="badge" aria-hidden="true">Verifier cannot identify signer</span>
+          <span class="badge" aria-hidden="true">Computational signer ambiguity</span>
         </div>
         <fieldset class="controls-row">
           <legend class="sr-only">Ring signature controls</legend>
@@ -792,11 +809,13 @@ const render = (): void => {
             <input id="ring-size" type="range" min="2" max="11" value="${state.ringSize}" aria-valuenow="${state.ringSize}" aria-valuemin="2" aria-valuemax="11" />
             <output>${state.ringSize}</output>
           </label>
-          <label for="signer-select">Actual signer (hidden from verifier)
-            <select id="signer-select">
-              ${state.members.map((m, i) => `<option value="${i}" ${i === state.signerIndex ? 'selected' : ''}>${m.id}</option>`).join('')}
-            </select>
-          </label>
+          ${state.ex1VerifierView
+            ? '<span class="privileged-control-note">The actual-signer selector is omitted from the verifier view.</span>'
+            : `<label for="signer-select">Actual signer (privileged setup control)
+                <select id="signer-select">
+                  ${state.members.map((m, i) => `<option value="${i}" ${i === state.signerIndex ? 'selected' : ''}>${m.id}</option>`).join('')}
+                </select>
+              </label>`}
           <label for="ex1-message">Message
             <input id="ex1-message" type="text" value="${escapeHtml(state.ex1Message)}" />
           </label>
@@ -828,7 +847,7 @@ const render = (): void => {
                 : '<span class="danger">rejected — verifyLsag() returned false</span>'
               : '<span class="muted">no signature yet</span>'
           }</p>
-          <p><strong>Signer clue to verifier:</strong> none (all members satisfy the challenge chain equation)</p>
+          <p><strong>Signer field in verifier transcript:</strong> none. Signer ambiguity is computational under DDH in the random-oracle model, not proved by field shape alone.</p>
           <p><strong>Challenge chain (walks the loop, must return to c0):</strong> <span class="chain-wrap">${
             state.ex1Chain.length > 0
               ? state.ex1Chain
@@ -888,10 +907,10 @@ const render = (): void => {
                 ? 'A verifier holds no such control — that is the point. Switch back to "Your view" to use the privileged reveal.'
                 : privilegedRevealActive
                   ? `The secret closed <strong>s${latestSig.signerIndex}</strong> — but now that the hint is off again, it is indistinguishable from the rest. Could you have found it without the hint?`
-                  : 'Try first: guess before you peek. The response computed with the secret is a uniform scalar just like every decoy, so statistically there is nothing to find.'
+                  : 'Try first: guess before you peek. No response carries an explicit signer label; the stronger ambiguity claim is computational and depends on the stated LSAG assumptions.'
             }</span>
           </div>
-          <p class="responses-note">Every response is a uniform scalar. This grid is rendered from the verifier's copy of the signature, whose fields are exactly <code>${Object.keys(wireView!).join(', ')}</code> — the prover-only <code>signerIndex</code> is stripped by <code>toVerifierView()</code> before anything here is drawn, and <code>verifyLsag()</code> never reads it either. The real signer's response is statistically identical to the rest, which is precisely why membership is provable but the signer stays hidden.</p>
+          <p class="responses-note">Every response uses the same canonical scalar encoding. This grid is rendered from the verifier's copy of the signature, whose fields are exactly <code>${Object.keys(wireView!).join(', ')}</code> — the prover-only <code>signerIndex</code> is stripped by <code>toVerifierView()</code> before anything here is drawn, and <code>verifyLsag()</code> never reads it either. Matching field shape is not an anonymity proof: the construction's signer-ambiguity claim is computational under DDH in the random-oracle model.</p>
         </div>
 
         <div class="tamper">
@@ -924,13 +943,14 @@ const render = (): void => {
         ${explainer(
           'How the ring hides the signer',
           `<p>The signature is one starting challenge <code>c0</code> plus one response <code>s<sub>i</sub></code> per member. Verification walks the ring: from <code>c0</code> it recomputes the next challenge using each member's public key and response, and accepts only if the walk returns to <code>c0</code>.</p>
-           <p>To sign, the real member fills <em>every other</em> slot with a random response and derives each challenge honestly around the loop. Then they use their secret key to compute the single response that makes the loop close back at <code>c0</code>. Because all responses are uniform scalars, the verifier cannot tell which slot was closed with a secret — so any member of the ring is an equally plausible signer.</p>
+           <p>To sign, the real member fills <em>every other</em> slot with a random response and derives each challenge honestly around the loop. Then they use their secret key to compute the single response that makes the loop close back at <code>c0</code>. The paper's security argument—not the visual similarity of the scalar fields—makes possible signers computationally indistinguishable under DDH in the random-oracle model.</p>
            <p>The <strong>key image</strong> is derived from the secret key and a hash of the public key. It is unique to the signer but reveals nothing about which ring member it belongs to — that is what makes Exhibit 2 possible.</p>
+           <p><strong>Hash-to-curve profile.</strong> The pinned RFC 9380 <code>hashToCurve()</code> call already returns a subgroup-cleared point. This teaching profile then applies <code>clearCofactor()</code> once more for compatibility with the lab's earlier explicit subgroup step. That fixed extra cofactor multiplication changes the suite output, so this is not claimed to be byte-for-byte RFC suite output; signing and verification consistently use the same documented profile.</p>
            <p><strong>What each challenge actually hashes.</strong> LSAG defines <code>c<sub>i+1</sub> = H(L, ỹ, m, L<sub>i</sub>, R<sub>i</sub>)</code> (ePrint 2004/027 §4.1), where <code>L</code> is the <em>list of ring public keys</em> — every member, in order — and <code>ỹ</code> is the linkability tag this lab calls the key image <code>I</code>. This lab hashes the same five inputs, in the order <code>L, m, I, L<sub>i</sub>, R<sub>i</sub></code>. Hashing <code>L</code> is what binds a signature to the exact ring it was made for: change one decoy, or merely reorder the ring, and every challenge shifts and the loop no longer closes. Without it the signature would only assert "someone in <em>some</em> ring signed this", and the ring the verifier is looking at would not be the one the signer committed to. The Liu-Wei-Wong security proof relies on it.</p>`
         )}
       </section>
 
-      <section class="panel" aria-labelledby="ex2-title">
+      <section class="panel" id="ex2" aria-labelledby="ex2-title">
         <div class="panel-head">
           <h2 id="ex2-title">Exhibit 2 — Linkability and Key Images</h2>
           <span class="badge" aria-hidden="true">Double-spend detection</span>
@@ -1002,7 +1022,7 @@ const render = (): void => {
         )}
       </section>
 
-      <section class="panel" aria-labelledby="ex3-title">
+      <section class="panel" id="ex3" aria-labelledby="ex3-title">
         <div class="panel-head">
           <h2 id="ex3-title">Exhibit 3 — Ring Size vs Privacy</h2>
           <span class="badge" aria-hidden="true">Anonymity set and performance</span>
@@ -1037,7 +1057,7 @@ const render = (): void => {
         )}
       </section>
 
-      <section class="panel" aria-labelledby="ex4-title">
+      <section class="panel" id="ex4" aria-labelledby="ex4-title">
         <div class="panel-head">
           <h2 id="ex4-title">Exhibit 4 — Group Signatures</h2>
           <span class="badge" aria-hidden="true">Manager-issued pseudonyms</span>
@@ -1079,7 +1099,7 @@ const render = (): void => {
         )}
       </section>
 
-      <section class="panel" aria-labelledby="ex5-title">
+      <section class="panel" id="ex5" aria-labelledby="ex5-title">
         <div class="panel-head">
           <h2 id="ex5-title">Exhibit 5 — Real World</h2>
           <span class="badge" aria-hidden="true">Monero, Zcash, Bitcoin</span>
@@ -1100,17 +1120,17 @@ const render = (): void => {
         </div>
         <p class="note">Blockchain analysis resistance improves when cryptographic proofs remove or diffuse direct linkage signals between transactions.</p>
 
-        <h3 class="reading-heading">Further reading</h3>
-        <ul class="reading-list">
-          <li><a href="https://people.csail.mit.edu/rivest/pubs/RST01.pdf" target="_blank" rel="noreferrer">Rivest, Shamir &amp; Tauman, "How to Leak a Secret" (ASIACRYPT 2001)</a> — the paper that introduced ring signatures; its construction is <em>unconditionally</em> signer-ambiguous.</li>
-          <li><a href="https://eprint.iacr.org/2004/027" target="_blank" rel="noreferrer">Liu, Wei &amp; Wong, "Linkable Spontaneous Anonymous Group Signature for Ad Hoc Groups" (ACISP 2004, ePrint 2004/027)</a> — <strong>LSAG</strong>, the challenge chain this lab implements: the linkability property and the signer-ambiguity proof under DDH in the random-oracle model. Its own linkability tag is <code>H<sub>2</sub>(L)<sup>x</sup></code>, derived from the whole ring (§4.1), so it links only within one fixed ring.</li>
-          <li><a href="https://web.archive.org/web/20190423095036/https://cryptonote.org/whitepaper.pdf" target="_blank" rel="noreferrer">van Saberhagen, "CryptoNote v2.0" (17 October 2013)</a> — §4.4 introduces the per-key <strong>key image</strong> <code>I = x·H<sub>p</sub>(P)</code> that this lab and Monero use in place of LSAG's ring-dependent tag.</li>
-          <li><a href="https://eprint.iacr.org/2019/654" target="_blank" rel="noreferrer">Goodell, Noether &amp; Blue, "Concise Linkable Ring Signatures and Forgery Against Adversarial Keys" (ePrint 2019/654)</a> — <strong>CLSAG</strong>, the smaller successor Monero runs today.</li>
-          <li><a href="https://www.getmonero.org/2017/09/13/september-15-2017-protocol-upgrade-hard-fork.html" target="_blank" rel="noreferrer">Monero, "A Scheduled Protocol Upgrade is Planned for September 15" (2017)</a> — the upgrade that set the minimum ring size to 5 (mixin 4), the step often misquoted as "ring size 4".</li>
-        </ul>
       </section>
+
+      <section class="panel challenge-host" id="challenge-host"></section>
     </main>
+
+    <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title">${readingSectionMarkup()}</section>
   `;
+
+  const challengeHost = document.querySelector<HTMLElement>('#challenge-host');
+  if (challengeHost) challengeWorkspace = mountRingChallenge(challengeHost);
+  activateChallengeHash();
 
   const ringSize = document.querySelector<HTMLInputElement>('#ring-size');
   ringSize?.addEventListener('input', async (event) => {

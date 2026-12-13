@@ -22,7 +22,7 @@ export default defineConfig({
     },
     {
       name: 'claims',
-      testMatch: /claims\.spec\.ts/,
+      testMatch: /(?:claims|reading)\.spec\.ts/,
       use: { ...devices['Desktop Chrome'] },
     },
   ],
