@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "npm run test:maintenance && npm run test:publish-request && tsc --noEmit && vite build",
+    "build": "npm run reading:check && npm run test:maintenance && npm run test:publish-request && tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-ring-sign --ref main",
     "test": "vitest run && npm run test:python && npm run test:student-mutations",
@@ -15,7 +15,9 @@
     "test:claims": "playwright test --project=claims",
     "test:e2e:all": "playwright test",
     "test:maintenance": "node --test tests/maintenance-controls.node.mjs",
-    "test:publish-request": "node --test tests/publish-request.node.mjs"
+    "test:publish-request": "node --test tests/publish-request.node.mjs",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",

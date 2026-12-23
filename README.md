@@ -48,12 +48,6 @@ A plain-language preamble grounds the four words a newcomer meets first — *rin
 - Intel EPID: uses a group-signature system so devices can attest membership anonymously while allowing issuer-controlled revocation and management.
 - TPM Direct Anonymous Attestation: uses a group-signature-style attestation model so a TPM can prove valid membership without revealing a unique device identity to every verifier.
 
-## Primary Sources
-
-- Exhibits 1–2, 5, and Challenge — Joseph K. Liu, Victor K. Wei and Duncan S. Wong, “Linkable Spontaneous Anonymous Group Signature for Ad Hoc Groups,” *Lecture Notes in Computer Science*, 2004, pp. 325–335. [doi:10.1007/978-3-540-27800-9_28](https://doi.org/10.1007/978-3-540-27800-9_28)
-- Exhibits 1 and 5 — Ronald L. Rivest, Adi Shamir and Yael Tauman, “How to Leak a Secret,” *Lecture Notes in Computer Science*, 2001, pp. 552–565. [doi:10.1007/3-540-45682-1_32](https://doi.org/10.1007/3-540-45682-1_32)
-- Exhibit 1 and Challenge — A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, 2023. [doi:10.17487/rfc9380](https://doi.org/10.17487/rfc9380)
-
 Additional implementation context retained from the existing lab includes [CryptoNote v2.0](https://web.archive.org/web/20190423095036/https://cryptonote.org/whitepaper.pdf), [CLSAG ePrint 2019/654](https://eprint.iacr.org/2019/654), and Monero's [September 2017 protocol-upgrade note](https://www.getmonero.org/2017/09/13/september-15-2017-protocol-upgrade-hard-fork.html).
 
 ## How to Run Locally
@@ -76,12 +70,31 @@ npm run test:e2e:all
 
 The suite contains 56 TypeScript unit tests, 24 native-Python kit tests, and 33 production-browser tests. The browser total includes 31 functional/Challenge/reading checks and 2 full-state accessibility drives at desktop and phone width. Twenty Tier A Challenge mutations cover the hidden class, signer mapping, transcript verification and redaction, link relation, query contract, the no-argument rule, fresh rings in every game, result texts, scoring, lifecycle, and deterministic key-image condition. Every mutation must typecheck, change the production `index-<hash>.js` bundle, fail its named owner, restore the original bundle hash, and leave the committed source unchanged. The shared Pyodide runtime is self-hosted under this lab's Vite base and loads only on the first Run.
 
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Exhibit 1 — The Ring, Exhibit 2 — Linkability and Key Images, Exhibit 5 — Real World, Challenge.** Joseph K. Liu, Victor K. Wei and Duncan S. Wong, “Linkable Spontaneous Anonymous Group Signature for Ad Hoc Groups,” Lecture Notes in Computer Science, 2004, pp. 325–335. [doi:10.1007/978-3-540-27800-9_28](https://doi.org/10.1007/978-3-540-27800-9_28). Exhibit 1 — The Ring: Sections 4.1–4.3 define the linked challenge chain and its computational signer-ambiguity claim under the paper’s stated model. Exhibit 2 — Linkability and Key Images: Section 4.1 defines the linkability tag and explains why repeated use can be detected without publishing a signer index. Exhibit 5 — Real World: The linked construction supplies the conditional security boundary for the LSAG-family comparison. Challenge: Its definitions of signer ambiguity and linkability say what one signature hides and what two signatures by the same key show.
+- **Exhibit 1 — The Ring, Exhibit 5 — Real World.** Ronald L. Rivest, Adi Shamir and Yael Tauman, “How to Leak a Secret,” Lecture Notes in Computer Science, 2001, pp. 552–565. [doi:10.1007/3-540-45682-1_32](https://doi.org/10.1007/3-540-45682-1_32). Exhibit 1 — The Ring: Sections 1 and 2.1 introduce ring signatures and the original unconditional signer-ambiguity contrast used by the explainer. Exhibit 5 — Real World: The original construction supplies the historical ring-signature baseline used in the real-world comparison.
+- **Exhibit 1 — The Ring, Challenge.** A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, 2023. [doi:10.17487/rfc9380](https://doi.org/10.17487/rfc9380). Exhibit 1 — The Ring: Sections 3, 7 and 8.5 specify the hash-to-curve suite behind this lab’s public-key-to-point map. Challenge: Its hash_to_curve suite turns each public key P into the point Hp(P) that the key image uses.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json` and is written here and into the page by `npm run reading:write`; `docs/doi-verification.json` holds one bibliographic record per DOI.
+
 ## Related Demos
-- [crypto-lab-blind-sign](https://systemslibrarian.github.io/crypto-lab-blind-sign/) — blind signatures and unlinkability, a neighboring privacy-preserving signature primitive.
-- [crypto-lab-ed25519-forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/) — the Ed25519/EdDSA signatures and cofactor details the LSAG ring is built from.
-- [crypto-lab-pairing-gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/) — BLS signature aggregation, another way to combine signers into one signature.
-- [crypto-lab-frost-threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/) — FROST threshold Ed25519 signing, group-authorized signatures with a different trust model.
-- [crypto-lab-bulletproofs](https://systemslibrarian.github.io/crypto-lab-bulletproofs/) — range proofs as used alongside ring signatures in Monero-style confidential transactions.
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Blind Sign](https://systemslibrarian.github.io/crypto-lab-blind-sign/)
+- [Ed25519 Forge](https://systemslibrarian.github.io/crypto-lab-ed25519-forge/)
+- [Pairing Gate](https://systemslibrarian.github.io/crypto-lab-pairing-gate/)
+- [FROST Threshold](https://systemslibrarian.github.io/crypto-lab-frost-threshold/)
+- [Bulletproofs](https://systemslibrarian.github.io/crypto-lab-bulletproofs/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

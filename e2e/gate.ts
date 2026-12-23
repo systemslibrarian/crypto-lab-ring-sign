@@ -713,7 +713,7 @@ export function expectBaselineNotStale(): void {
  *    where an `aria-label` on a role-less element hides, a defect that never
  *    reaches the violations array at all.
  *  - arithmetic contrast — composite-aware WCAG 1.4.3 over every text node,
- *    including the footer's inline `opacity: 0.8`, which axe reads through.
+ *    including text under a partial `opacity`, which axe reads through.
  *  - non-text contrast for interactive controls — SC 1.4.11; see
  *    `auditControlBoundaries`.
  *  - the 1.4.11 / generated-content ratchet over the whole page, shared bar

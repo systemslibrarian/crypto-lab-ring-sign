@@ -26,7 +26,7 @@ import {
   type PseudonymLinkage
 } from './group';
 import { mountRingChallenge } from './student-challenge';
-import { readingSectionMarkup } from './reading';
+import { exhibitStripMarkup, openLinkedExhibit, refreshExhibitStrip } from './exhibit-strip';
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) {
@@ -778,6 +778,8 @@ const render = (): void => {
 
       <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
+      ${exhibitStripMarkup()}
+
       ${state.error ? `<section class="panel error" role="alert" aria-live="assertive">${escapeHtml(state.error)}</section>` : ''}
 
       <section class="panel preamble" aria-labelledby="preamble-title">
@@ -1133,15 +1135,15 @@ const render = (): void => {
 
       <div id="challenge-slot" hidden></div>
     </main>
-
-    <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title">${readingSectionMarkup()}</section>
   `;
 
   document.querySelector('#challenge-slot')?.replaceWith(challengeHost);
   if (!challengeWorkspace) {
     challengeWorkspace = mountRingChallenge(challengeHost);
     activateChallengeHash();
+    openLinkedExhibit();
   }
+  refreshExhibitStrip();
   if (keepFocus?.isConnected) {
     keepFocus.focus({ preventScroll: true });
     if (keepSelection && keepSelection[0] !== null && keepSelection[1] !== null) {

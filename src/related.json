@@ -1,0 +1,7 @@
+[
+  { "id": "blind-sign", "title": "Blind Sign" },
+  { "id": "ed25519-forge", "title": "Ed25519 Forge" },
+  { "id": "pairing-gate", "title": "Pairing Gate" },
+  { "id": "frost-threshold", "title": "FROST Threshold" },
+  { "id": "bulletproofs", "title": "Bulletproofs" }
+]

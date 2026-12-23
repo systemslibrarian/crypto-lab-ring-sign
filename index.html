@@ -147,16 +147,43 @@
   })();
 </script>
     <a class="skip-link" href="#main-content">Skip to main content</a>
+    <!-- The content column: the exhibits (#app) and the end of the page share its edges. -->
+    <div class="page-column">
     <div id="app"></div>
-    <footer style="text-align:center; padding: 1.5rem; font-size: 0.85rem; opacity: 0.8; margin-top: 2rem; color: inherit;">
-      <p style="margin:0 0 0.5rem;">Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-blind-sign/">crypto-lab-blind-sign</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-ed25519-forge/">crypto-lab-ed25519-forge</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-pairing-gate/">crypto-lab-pairing-gate</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/">crypto-lab-frost-threshold</a>,
-        <a href="https://systemslibrarian.github.io/crypto-lab-bulletproofs/">crypto-lab-bulletproofs</a></p>
-      <p style="margin:0;">Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+
+    <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Exhibit 1 — The Ring, Exhibit 2 — Linkability and Key Images, Exhibit 5 — Real World, Challenge.</strong> Joseph K. Liu, Victor K. Wei and Duncan S. Wong, “Linkable Spontaneous Anonymous Group Signature for Ad Hoc Groups,” Lecture Notes in Computer Science, 2004, pp. 325–335. <a href="https://doi.org/10.1007/978-3-540-27800-9_28" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-27800-9_28</a>. Exhibit 1 — The Ring: Sections 4.1–4.3 define the linked challenge chain and its computational signer-ambiguity claim under the paper’s stated model. Exhibit 2 — Linkability and Key Images: Section 4.1 defines the linkability tag and explains why repeated use can be detected without publishing a signer index. Exhibit 5 — Real World: The linked construction supplies the conditional security boundary for the LSAG-family comparison. Challenge: Its definitions of signer ambiguity and linkability say what one signature hides and what two signatures by the same key show.</li>
+      <li><strong>Exhibit 1 — The Ring, Exhibit 5 — Real World.</strong> Ronald L. Rivest, Adi Shamir and Yael Tauman, “How to Leak a Secret,” Lecture Notes in Computer Science, 2001, pp. 552–565. <a href="https://doi.org/10.1007/3-540-45682-1_32" target="_blank" rel="noopener noreferrer">doi:10.1007/3-540-45682-1_32</a>. Exhibit 1 — The Ring: Sections 1 and 2.1 introduce ring signatures and the original unconditional signer-ambiguity contrast used by the explainer. Exhibit 5 — Real World: The original construction supplies the historical ring-signature baseline used in the real-world comparison.</li>
+      <li><strong>Exhibit 1 — The Ring, Challenge.</strong> A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, 2023. <a href="https://doi.org/10.17487/rfc9380" target="_blank" rel="noopener noreferrer">doi:10.17487/rfc9380</a>. Exhibit 1 — The Ring: Sections 3, 7 and 8.5 specify the hash-to-curve suite behind this lab’s public-key-to-point map. Challenge: Its hash_to_curve suite turns each public key P into the point Hp(P) that the key image uses.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-blind-sign/">Blind Sign</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-ed25519-forge/">Ed25519 Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pairing-gate/">Pairing Gate</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-frost-threshold/">FROST Threshold</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-bulletproofs/">Bulletproofs</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+    <footer class="scripture-footer">
+      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
     </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

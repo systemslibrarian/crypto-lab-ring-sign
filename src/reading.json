@@ -1,0 +1,26 @@
+[
+  {
+    "label": "Exhibit 1 — The Ring, Exhibit 2 — Linkability and Key Images, Exhibit 5 — Real World, Challenge",
+    "citation": "Joseph K. Liu, Victor K. Wei and Duncan S. Wong, “Linkable Spontaneous Anonymous Group Signature for Ad Hoc Groups,” Lecture Notes in Computer Science, 2004, pp. 325–335.",
+    "doi": "10.1007/978-3-540-27800-9_28",
+    "catalogId": "EP2004-0027",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 1 — The Ring: Sections 4.1–4.3 define the linked challenge chain and its computational signer-ambiguity claim under the paper’s stated model. Exhibit 2 — Linkability and Key Images: Section 4.1 defines the linkability tag and explains why repeated use can be detected without publishing a signer index. Exhibit 5 — Real World: The linked construction supplies the conditional security boundary for the LSAG-family comparison. Challenge: Its definitions of signer ambiguity and linkability say what one signature hides and what two signatures by the same key show."
+  },
+  {
+    "label": "Exhibit 1 — The Ring, Exhibit 5 — Real World",
+    "citation": "Ronald L. Rivest, Adi Shamir and Yael Tauman, “How to Leak a Secret,” Lecture Notes in Computer Science, 2001, pp. 552–565.",
+    "doi": "10.1007/3-540-45682-1_32",
+    "catalogId": "CL15797",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 1 — The Ring: Sections 1 and 2.1 introduce ring signatures and the original unconditional signer-ambiguity contrast used by the explainer. Exhibit 5 — Real World: The original construction supplies the historical ring-signature baseline used in the real-world comparison."
+  },
+  {
+    "label": "Exhibit 1 — The Ring, Challenge",
+    "citation": "A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, 2023.",
+    "doi": "10.17487/rfc9380",
+    "catalogId": "CL18903",
+    "checkedUtc": "2026-12-12",
+    "note": "Exhibit 1 — The Ring: Sections 3, 7 and 8.5 specify the hash-to-curve suite behind this lab’s public-key-to-point map. Challenge: Its hash_to_curve suite turns each public key P into the point Hp(P) that the key image uses."
+  }
+]

@@ -1,0 +1,55 @@
+{
+  "checkedUtc": "2026-12-12",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "records": [
+    {
+      "doi": "10.1007/978-3-540-27800-9_28",
+      "title": "Linkable Spontaneous Anonymous Group Signature for Ad Hoc Groups",
+      "authors": [
+        "Joseph K. Liu",
+        "Victor K. Wei",
+        "Duncan S. Wong"
+      ],
+      "year": 2004,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "325-335",
+      "catalogId": "EP2004-0027",
+      "citation": "Joseph K. Liu, Victor K. Wei and Duncan S. Wong, “Linkable Spontaneous Anonymous Group Signature for Ad Hoc Groups,” Lecture Notes in Computer Science, 2004, pp. 325–335.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1007/3-540-45682-1_32",
+      "title": "How to Leak a Secret",
+      "authors": [
+        "Ronald L. Rivest",
+        "Adi Shamir",
+        "Yael Tauman"
+      ],
+      "year": 2001,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "552-565",
+      "catalogId": "CL15797",
+      "citation": "Ronald L. Rivest, Adi Shamir and Yael Tauman, “How to Leak a Secret,” Lecture Notes in Computer Science, 2001, pp. 552–565.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.17487/rfc9380",
+      "title": "Hashing to Elliptic Curves",
+      "authors": [
+        "A. Faz-Hernandez",
+        "S. Scott",
+        "N. Sullivan",
+        "R. S. Wahby",
+        "C. A. Wood"
+      ],
+      "year": 2023,
+      "venue": "RFC 9380",
+      "catalogId": "CL18903",
+      "citation": "A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, 2023.",
+      "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
+      "checkedUtc": "2026-12-12"
+    }
+  ]
+}
