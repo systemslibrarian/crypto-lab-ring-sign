@@ -18,7 +18,7 @@ Every game makes a new ring of two members, M1 and M2, with fresh Ed25519 keys, 
 - **single** (one signature: who signed?). `oracle.signature()` returns one signature. M1 signed it if b = 0, and M2 signed it if b = 1. Return 0 for M1 or 1 for M2.
 - **linked** (two signatures: same key?). `oracle.pair()` returns a dict with two signatures on different messages: `pair["reference"]`, signed by M1, and `pair["challenge"]`, signed by M1 if b = 0 or by M2 if b = 1. Return 0 if the same key signed both, or 1 if M2 signed `pair["challenge"]`.
 
-Write `def adversary(oracle) -> int:`. You win a game when your answer equals b. A constant answer wins half of the games.
+Write `def adversary(oracle) -> int:`. You win a game when your answer equals b. A constant answer wins about half of the games.
 
 ## Rules (the same as on the page)
 

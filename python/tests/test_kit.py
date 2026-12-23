@@ -114,6 +114,8 @@ class Construction(unittest.TestCase):
         for name in BROWSER_VIEWS:
             view = VECTORS[name]
             self.assertEqual(sorted(view), ["c0Hex", "keyImageHex", "message", "responsesHex", "ring"])
+            self.assertEqual(len(view["ring"]), 2, name)
+            self.assertEqual(len(view["responsesHex"]), 2, name)
             self.assertTrue(lsag.verify(view["message"], view), name)
 
     def test_changed_or_malformed_signatures_do_not_verify(self):
