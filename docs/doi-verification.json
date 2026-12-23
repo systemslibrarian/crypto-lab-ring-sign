@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-12",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 12 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json. The records dated 12 December 2026 were taken from the citations and the 12 December 2026 Crossref check already recorded in this repository, with no new lookup when this file was written. The records dated 23 December 2026 were checked against OpenAlex (title, year and first author), as each record's metadataSource says.",
   "records": [
     {
       "doi": "10.1007/978-3-540-27800-9_28",
@@ -50,6 +50,62 @@
       "citation": "A. Faz-Hernandez, S. Scott, N. Sullivan, R. S. Wahby and C. A. Wood, “Hashing to Elliptic Curves,” RFC 9380, 2023.",
       "metadataSource": "Crossref, as recorded in this repository on 12 December 2026",
       "checkedUtc": "2026-12-12"
+    },
+    {
+      "doi": "10.1515/popets-2018-0025",
+      "title": "An Empirical Analysis of Traceability in the Monero Blockchain",
+      "authors": [
+        "Malte Möser",
+        "Kyle Soska",
+        "Ethan Heilman",
+        "Kevin Lee",
+        "Henry Heffan",
+        "Shashvat Srivastava",
+        "Kyle Hogan",
+        "Jason Hennessey",
+        "Andrew Miller",
+        "Arvind Narayanan",
+        "Nicolas Christin"
+      ],
+      "year": 2018,
+      "venue": "Proceedings on Privacy Enhancing Technologies",
+      "volume": "2018",
+      "issue": "3",
+      "pages": "143-163",
+      "catalogId": "CL19980",
+      "citation": "Malte Möser, Kyle Soska, Ethan Heilman, Kevin Lee, Henry Heffan, Shashvat Srivastava, Kyle Hogan, Jason Hennessey, Andrew Miller, Arvind Narayanan and Nicolas Christin, “An Empirical Analysis of Traceability in the Monero Blockchain,” Proceedings on Privacy Enhancing Technologies, vol. 2018, no. 3, 2018, pp. 143–163.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1515/popets-2018-0025",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/csf.2019.00014",
+      "title": "Re-Thinking Untraceability in the CryptoNote-Style Blockchain",
+      "authors": [
+        "Jiangshan Yu",
+        "Man Ho Allen Au",
+        "Paulo Esteves-Verissimo"
+      ],
+      "year": 2019,
+      "venue": "2019 IEEE 32nd Computer Security Foundations Symposium (CSF)",
+      "catalogId": "EP2019-0186",
+      "citation": "Jiangshan Yu, Man Ho Allen Au and Paulo Esteves-Verissimo, “Re-Thinking Untraceability in the CryptoNote-Style Blockchain,” 2019 IEEE 32nd Computer Security Foundations Symposium (CSF), 2019.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/csf.2019.00014",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/3-540-46416-6_22",
+      "title": "Group Signatures",
+      "authors": [
+        "David Chaum",
+        "Eugène van Heyst"
+      ],
+      "year": 1991,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "257-265",
+      "catalogId": "CM530",
+      "citation": "David Chaum and Eugène van Heyst, “Group Signatures,” Lecture Notes in Computer Science, 1991, pp. 257–265.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46416-6_22",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }
