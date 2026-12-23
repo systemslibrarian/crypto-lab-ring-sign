@@ -8,6 +8,7 @@ import {
   type RingChallengeFixture,
   type RingChallengePlatform,
 } from './ring-challenge';
+import { LINKED_SOLUTION, LINKED_STARTER, SINGLE_SOLUTION, SINGLE_STARTER } from './student-challenge';
 
 interface Fixtures {
   schema: number;
@@ -19,6 +20,21 @@ interface Fixtures {
 }
 
 const fixtures = JSON.parse(readFileSync('python/fixtures/vectors.json', 'utf8')) as Fixtures;
+
+interface Messages {
+  methods: Record<'single' | 'linked', string[]>;
+  answer: string;
+  closed: string;
+  noArgument: Record<string, string>;
+  once: Record<string, string>;
+  titles: { won: string; lost: string };
+  queries: Record<string, { method: string; input: string; output: string }>;
+  details: Record<'single' | 'linked', Record<string, string>>;
+}
+
+/** The texts the kit's tests check too (python/tests/test_kit.py). */
+const messages = JSON.parse(readFileSync('python/fixtures/messages.json', 'utf8')) as Messages;
+const kitSignature = JSON.parse(readFileSync('python/fixtures/kit-signature.json', 'utf8')) as { signature: VerifierView };
 const asSignature = (view: VerifierView): LsagSignature => ({ ...view, signerIndex: 0 });
 const call = async (game: Awaited<ReturnType<typeof createRingChallenge>>, method: string, raw?: unknown) =>
   game.oracles[method]!(raw);
@@ -112,5 +128,83 @@ describe('Ring Sign Challenge contract', () => {
       reference: fixtures.reference,
       challenge: fixtures.linked_same,
     })).rejects.toThrow('does not match its hidden class');
+  });
+});
+
+describe('Ring Sign Challenge texts, freshness and the kit', () => {
+  it('states every result text and transcript line that the kit also uses', async () => {
+    for (const mode of ['single', 'linked'] as const) {
+      const method = mode === 'single' ? 'signature' : 'pair';
+      for (const bit of [0, 1] as const) {
+        for (const guess of [0, 1] as const) {
+          const game = await createRingChallenge(mode, fixture(mode, bit));
+          expect(Object.keys(game.oracles)).toEqual(messages.methods[mode]);
+          await call(game, method, []);
+          const outcome = await game.finish(guess);
+          expect(outcome.won).toBe(guess === bit);
+          expect(outcome.title).toBe(guess === bit ? messages.titles.won : messages.titles.lost);
+          expect(outcome.detail).toBe(messages.details[mode][`guess ${guess}, b = ${bit}`]);
+          expect(outcome.queries).toEqual([messages.queries[method]]);
+          expect(outcome.distinguishing).toEqual({ bit, guess });
+          expect(outcome.record).toEqual({ construction: 'two-member LSAG', mode });
+        }
+      }
+      const refused = await createRingChallenge(mode, fixture(mode, 0));
+      await expect(call(refused, method, 1)).rejects.toThrow(messages.noArgument[method]);
+      const twice = await createRingChallenge(mode, fixture(mode, 0));
+      await call(twice, method, []);
+      await expect(call(twice, method, [])).rejects.toThrow(messages.once[method]);
+      const closed = await createRingChallenge(mode, fixture(mode, 0));
+      await closed.finish(0);
+      await expect(call(closed, method, [])).rejects.toThrow(messages.closed);
+      expect(() => closed.parseResult(0)).toThrow(messages.closed);
+      const wrong = await createRingChallenge(mode, fixture(mode, 0));
+      expect(() => wrong.parseResult(2)).toThrow(messages.answer);
+    }
+  });
+
+  it('counts null and an empty list as no argument, as the kit does', async () => {
+    for (const raw of [null, [], undefined]) {
+      const game = await createRingChallenge('linked', fixture('linked', 1));
+      const pair = await call(game, 'pair', raw) as { reference: VerifierView; challenge: VerifierView };
+      expect(pair.reference.keyImageHex).not.toBe(pair.challenge.keyImageHex);
+    }
+    for (const raw of [0, false, '', [0], {}]) {
+      const game = await createRingChallenge('single', fixture('single', 1));
+      await expect(call(game, 'signature', raw)).rejects.toThrow(messages.noArgument.signature);
+    }
+  });
+
+  it('draws a fresh ring and fresh signing randomness for every game', async () => {
+    const views: VerifierView[] = [];
+    for (let index = 0; index < 3; index += 1) {
+      const game = await createRingChallenge('single');
+      views.push(await call(game, 'signature', []) as VerifierView);
+    }
+    expect(new Set(views.map((view) => view.ring[0]!.publicKeyHex)).size).toBe(3);
+    expect(new Set(views.map((view) => view.ring[1]!.publicKeyHex)).size).toBe(3);
+    expect(new Set(views.map((view) => view.c0Hex)).size).toBe(3);
+    for (const view of views) await expect(verifyLsag(view.message, asSignature(view))).resolves.toBe(true);
+  });
+
+  it('verifies the signature that the take-home kit made from RFC 8032 keys', async () => {
+    const view = kitSignature.signature;
+    expect(view.ring.map((member) => member.publicKeyHex)).toEqual([
+      'd75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a',
+      '3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c',
+    ]);
+    await expect(verifyLsag(view.message, asSignature(view))).resolves.toBe(true);
+    await expect(verifyLsag('another message', asSignature(view))).resolves.toBe(false);
+  });
+
+  it('keeps the page programs and the kit files equal', () => {
+    expect(readFileSync('python/starters/single.py', 'utf8')).toBe(SINGLE_STARTER);
+    expect(readFileSync('python/starters/linked.py', 'utf8')).toBe(LINKED_STARTER);
+    expect(readFileSync('python/solutions/single.py', 'utf8')).toBe(SINGLE_SOLUTION);
+    expect(readFileSync('python/solutions/linked.py', 'utf8')).toBe(LINKED_SOLUTION);
+    for (const starter of [SINGLE_STARTER, LINKED_STARTER]) {
+      expect(starter).toContain('# TODO');
+      expect(starter).not.toContain('keyImageHex"] ==');
+    }
   });
 });

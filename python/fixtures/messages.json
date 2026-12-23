@@ -1,0 +1,27 @@
+{
+  "source": "The texts a student sees from the game. src/ring-challenge.test.ts checks the page's game against this file, and tests/test_kit.py checks the kit's game.",
+  "methods": { "single": ["signature"], "linked": ["pair"] },
+  "answer": "Return exactly integer 0 or 1.",
+  "closed": "This game is already closed.",
+  "noArgument": { "signature": "signature takes no argument.", "pair": "pair takes no argument." },
+  "once": { "signature": "signature may be called once.", "pair": "pair may be called once." },
+  "titles": { "won": "Correct guess", "lost": "Wrong guess" },
+  "queries": {
+    "signature": { "method": "signature", "input": "none", "output": "one verified signature (ring of 2)" },
+    "pair": { "method": "pair", "input": "none", "output": "two verified signatures (ring of 2)" }
+  },
+  "details": {
+    "single": {
+      "guess 0, b = 0": "Your guess was 0; the hidden signer was M1 (b = 0).",
+      "guess 1, b = 0": "Your guess was 1; the hidden signer was M1 (b = 0).",
+      "guess 0, b = 1": "Your guess was 0; the hidden signer was M2 (b = 1).",
+      "guess 1, b = 1": "Your guess was 1; the hidden signer was M2 (b = 1)."
+    },
+    "linked": {
+      "guess 0, b = 0": "Your guess was 0; pair[\"challenge\"] was signed by M1, the same key as pair[\"reference\"] (b = 0).",
+      "guess 1, b = 0": "Your guess was 1; pair[\"challenge\"] was signed by M1, the same key as pair[\"reference\"] (b = 0).",
+      "guess 0, b = 1": "Your guess was 0; pair[\"challenge\"] was signed by M2, the other key (b = 1).",
+      "guess 1, b = 1": "Your guess was 1; pair[\"challenge\"] was signed by M2, the other key (b = 1)."
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "source": "Made by the take-home kit (python/labkit/lsag.py) from fixed inputs; checked by the page's own verifyLsag in src/ring-challenge.test.ts, so a signature made by the kit verifies on the page.",
+  "computed_with": "python/labkit/lsag.py sign(), Python standard library only",
+  "seeds": [
+    "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+    "4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb"
+  ],
+  "seeds_source": "RFC 8032, Section 7.1, TEST 1 and TEST 2 secret keys; the public keys below are that section's public keys",
+  "randbelow": [
+    "100000000000000000000000000000000000000000000003039",
+    "80000000000000000000000000000000000000000000010932"
+  ],
+  "signer": 1,
+  "signature": {
+    "ring": [
+      {
+        "id": "M1",
+        "publicKeyHex": "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+      },
+      {
+        "id": "M2",
+        "publicKeyHex": "3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c"
+      }
+    ],
+    "c0Hex": "0506e726785db785a81a8dc09253e61077d84b4c919d3963de83257a12dc76cd",
+    "responsesHex": [
+      "0000000000000080000000000000000000000000000000000000000000010933",
+      "09fc743ac8eef128c58a008ee5a068a60ce7ca5a15200046cd20af2944c2704c"
+    ],
+    "keyImageHex": "91c4177e3fb599f426fc97a928dbf8f99906275a1f88452402eed9ca9bc9f057",
+    "message": "kit cross-check"
+  }
+}

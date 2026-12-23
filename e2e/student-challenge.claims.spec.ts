@@ -1,10 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { boot, NARROW, scan } from './gate';
 
+// The same text as LINKED_SOLUTION in src/student-challenge.ts and python/solutions/linked.py.
 const LINKED_SOLUTION = `def adversary(oracle) -> int:
     pair = oracle.pair()
     reference = pair["reference"]
     challenge = pair["challenge"]
+    # The key image I = x * Hp(P) depends only on the signer's key pair.
+    # A new message and new random numbers change c0 and the responses, not I.
+    # Same key image: the same key signed both (b = 0). Different: M2 signed (b = 1).
     return 0 if reference["keyImageHex"] == challenge["keyImageHex"] else 1
 `;
 
@@ -76,6 +80,85 @@ test.describe('Python Challenge', () => {
     const baselineWins = await runBatch(page, 100);
     expect(baselineWins).toBeGreaterThan(29);
     expect(baselineWins).toBeLessThan(71);
+  });
+
+  test('the control without the key-image idea guesses 1 in every game and wins only the b = 1 games', async ({ page }) => {
+    await enter(page);
+    await select(page, 'linked');
+    const control = LINKED_SOLUTION.replaceAll('["keyImageHex"]', '["c0Hex"]');
+    expect(control).not.toBe(LINKED_SOLUTION);
+    await page.locator('#student-code').fill(control);
+    const wins = await runBatch(page, 20);
+    // c0 is new in every signature, so the control always answers 1. It can win all 20 games
+    // only if the fair coin gave b = 1 twenty times (probability 2^-20).
+    await expect(page.locator('#student-bit0-guess0')).toHaveText('0');
+    await expect(page.locator('#student-bit1-guess0')).toHaveText('0');
+    expect(wins).toBe(Number(await page.locator('#student-bit1-guess1').textContent()));
+    expect(wins).toBeLessThan(20);
+  });
+
+  test('page conversions and refusals are the ones the kit uses', async ({ page }) => {
+    await enter(page);
+    await select(page, 'linked');
+    for (const source of [
+      'def adversary(oracle) -> int:\n    p = oracle.pair()\n    return p["reference"]["keyImageHex"] != p["challenge"]["keyImageHex"]\n',
+      'def adversary(oracle) -> int:\n    p = oracle.pair(None)\n    return 0 if p["reference"]["keyImageHex"] == p["challenge"]["keyImageHex"] else 1\n',
+      'def adversary(oracle) -> int:\n    p = oracle.pair([])\n    return 0 if p["reference"]["keyImageHex"] == p["challenge"]["keyImageHex"] else 1\n',
+    ]) {
+      await page.locator('#student-code').fill(source);
+      expect(await runBatch(page, 10)).toBe(10);
+    }
+    for (const [exercise, source, message] of [
+      ['linked', 'def adversary(oracle) -> int:\n    p = oracle.pair()\n    try:\n        oracle.pair()\n    except Exception:\n        pass\n    return 0\n', 'pair may be called once'],
+      ['single', 'def adversary(oracle) -> int:\n    oracle.signature(1)\n    return 0\n', 'signature takes no argument'],
+    ] as const) {
+      await select(page, exercise);
+      await page.locator('#student-code').fill(source);
+      await page.locator('#student-run').click();
+      await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 180_000 });
+      await expect(page.locator('#student-state')).toContainText(message);
+      await expect(page.locator('#student-completed')).toHaveText('0');
+    }
+  });
+
+  test('import js reaches only the sandboxed Python worker, not the page', async ({ page }) => {
+    await enter(page);
+    await select(page, 'single');
+    await page.locator('#student-code').fill([
+      'import js',
+      'def adversary(oracle) -> int:',
+      '    oracle.signature()',
+      `    print(js.eval("[typeof document, typeof parent, typeof localStorage, String(self.origin)].join(' ')"))`,
+      '    return 0',
+      '',
+    ].join('\n'));
+    await runBatch(page, 10);
+    await expect(page.locator('#student-output')).toHaveText('undefined undefined undefined null');
+  });
+
+  test('using an exhibit keeps the program and a running batch, and does not jump to the Challenge', async ({ page }) => {
+    await boot(page, 'dark');
+    await page.goto('#challenge');
+    await expect(page.locator('#student-code')).toBeVisible();
+    await select(page, 'linked');
+    await page.locator('#student-code').fill(LINKED_SOLUTION);
+    await page.locator('#student-trials').fill('20');
+    await page.locator('#student-run').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', /running|complete/);
+    const challenge = await page.locator('#challenge').elementHandle();
+    // render() rebuilds every exhibit; the Challenge must be the same element afterwards.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator('#ex1-run').click();
+    // The walk animation renders the page again for every ring member.
+    await expect(page.locator('.chain-badge')).toBeVisible({ timeout: 20_000 });
+    await expect(page.locator('#ex1-run')).toBeEnabled({ timeout: 20_000 });
+    const challengeTop = await page.locator('#challenge').evaluate((node) => node.getBoundingClientRect().top + window.scrollY);
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(challengeTop - 900);
+    expect(await challenge!.evaluate((node) => node.isConnected && node === document.getElementById('challenge'))).toBe(true);
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 180_000 });
+    await expect(page.locator('#student-completed')).toHaveText('20');
+    await expect(page.locator('#student-wins')).toHaveText('20');
+    await expect(page.locator('#student-code')).toHaveValue(LINKED_SOLUTION);
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicates are ignored', async ({ page }) => {

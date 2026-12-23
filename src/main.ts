@@ -33,6 +33,12 @@ if (!app) {
   throw new Error('Missing #app element');
 }
 
+// render() replaces #app wholesale on every exhibit step. The Challenge is
+// mounted once into this host, and each render moves the same host back into
+// place, so a student's program, results and running batch are never lost.
+const challengeHost = document.createElement('section');
+challengeHost.className = 'panel challenge-host';
+challengeHost.id = 'challenge-host';
 let challengeWorkspace: { dispose(): void } | undefined;
 const challengeHashes = new Set(['#challenge', '#student-adversary', '#attack-challenge']);
 const activateChallengeHash = (): void => {
@@ -731,8 +737,11 @@ const scatterPlot = (samples: PerfSample[]): string => {
 };
 
 const render = (): void => {
-  challengeWorkspace?.dispose();
-  challengeWorkspace = undefined;
+  const focused = document.activeElement;
+  const keepFocus = focused instanceof HTMLElement && challengeHost.contains(focused) ? focused : null;
+  const keepSelection = keepFocus instanceof HTMLTextAreaElement || keepFocus instanceof HTMLInputElement
+    ? [keepFocus.selectionStart, keepFocus.selectionEnd] as const
+    : null;
   const latestSig = state.ex1Signature;
   // Everything the page claims a verifier can see is rendered from this, which
   // structurally lacks signerIndex. The privileged index is available only when
@@ -1122,15 +1131,23 @@ const render = (): void => {
 
       </section>
 
-      <section class="panel challenge-host" id="challenge-host"></section>
+      <div id="challenge-slot" hidden></div>
     </main>
 
     <section id="lecture-reading" class="lecture-reading" aria-labelledby="lecture-reading-title">${readingSectionMarkup()}</section>
   `;
 
-  const challengeHost = document.querySelector<HTMLElement>('#challenge-host');
-  if (challengeHost) challengeWorkspace = mountRingChallenge(challengeHost);
-  activateChallengeHash();
+  document.querySelector('#challenge-slot')?.replaceWith(challengeHost);
+  if (!challengeWorkspace) {
+    challengeWorkspace = mountRingChallenge(challengeHost);
+    activateChallengeHash();
+  }
+  if (keepFocus?.isConnected) {
+    keepFocus.focus({ preventScroll: true });
+    if (keepSelection && keepSelection[0] !== null && keepSelection[1] !== null) {
+      try { (keepFocus as HTMLTextAreaElement | HTMLInputElement).setSelectionRange(keepSelection[0], keepSelection[1]); } catch { /* not a text field */ }
+    }
+  }
 
   const ringSize = document.querySelector<HTMLInputElement>('#ring-size');
   ringSize?.addEventListener('input', async (event) => {

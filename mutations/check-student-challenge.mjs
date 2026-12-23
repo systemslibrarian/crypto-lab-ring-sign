@@ -44,6 +44,10 @@ const owners = {
   'game remains open after scoring': 'accepts only exact integer bits, rejects booleans, and closes after scoring',
   'invalid answer accepted': 'accepts only exact integer bits, rejects booleans, and closes after scoring',
   'randomized key image': 'samples the fair bit for fresh verified production transcripts',
+  'wrong signer named in the result': 'states every result text and transcript line that the kit also uses',
+  'loss titled as a win': 'states every result text and transcript line that the kit also uses',
+  'null argument refused': 'counts null and an empty list as no argument, as the kit does',
+  'ring reused across games': 'draws a fresh ring and fresh signing randomness for every game',
 };
 
 /** [name, [[file, before, after], ...]] */
@@ -87,6 +91,16 @@ const mutations = [
   ['randomized key image', [[ring,
     'return hp.multiply(secretScalar);',
     'return hp.multiply(secretScalar + randomScalar());',
+  ]]],
+  ['wrong signer named in the result', [[challenge,
+    "${bit === 0 ? 'M1' : 'M2'} (b = ${bit}).",
+    "${bit === 0 ? 'M2' : 'M1'} (b = ${bit}).",
+  ]]],
+  ['loss titled as a win', [[challenge, "title: won ? 'Correct guess' : 'Wrong guess',", "title: 'Correct guess',"]]],
+  ['null argument refused', [[challenge, 'return raw === undefined || raw === null ||', 'return raw === undefined ||']]],
+  ['ring reused across games', [[challenge,
+    'const members = await generateRingMembers(2);',
+    'const members = await ((globalThis as unknown as { ringCache?: ReturnType<typeof generateRingMembers> }).ringCache ??= generateRingMembers(2));',
   ]]],
 ];
 

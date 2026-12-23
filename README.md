@@ -10,7 +10,16 @@ This demo compares LSAG-style ring signatures with a separate model of manager-i
 3. Ring Size vs Privacy — measure the signing and verification cost as the two-member ring grows.
 4. Group Signatures — compare the ring with the lab's explicitly pseudonymous manager-issued credential model.
 5. Real World — scope the classroom construction against Monero, Zcash, and Bitcoin privacy mechanisms.
-6. Challenge — write `def adversary(oracle) -> int:` in Python, measure the one-signature half baseline, and recover exact same-key linkage from two key images. A downloadable standard-library kit mirrors the public game contract with pinned verified fixtures.
+6. Challenge — write `def adversary(oracle) -> int:` in Python: guess who signed one signature, then decide whether the same key made two signatures. A take-home Python kit plays the same games.
+
+## Challenge: what one signature hides and what two signatures show
+
+Every game makes a new ring of two members, M1 and M2, with fresh Ed25519 keys, and picks a hidden bit b with a fair coin. The program may call the oracle once, with no argument, and returns 0 or 1; it wins when its answer equals b.
+
+- **One signature: who signed?** `oracle.signature()` returns one verified LSAG signature (ring, `c0Hex`, `responsesHex`, `keyImageHex`, message), made by M1 if b = 0 and by M2 if b = 1. The best known program is a guess: success rate near 50%. Doing better would mean testing whether the key image belongs to M1's or M2's key, a decisional Diffie–Hellman problem.
+- **Two signatures: same key?** `oracle.pair()` returns `pair["reference"]`, signed by M1, and `pair["challenge"]`, signed by M1 if b = 0 or by M2 if b = 1. Comparing the two key images wins every game: success rate 100%. A control that compares `c0Hex` instead always answers 1 and wins only the b = 1 games.
+
+A second call, an argument, an error or more than 4 seconds stops the run with an error, never a loss. The take-home kit in `python/` (also served as `ring-sign-python-kit.zip`) runs the program in a separate Python process against the same games. Its `labkit/lsag.py` is a standard-library LSAG that matches RFC 8032 and RFC 9380 test vectors, verifies the signatures in `python/fixtures/vectors.json` that the page's verifier accepts, and made `python/fixtures/kit-signature.json`, which the page's verifier accepts.
 
 ## When to Use It
 - Use it to explain ring signatures in privacy-preserving payments, because the LSAG flow shows how one valid signer is hidden among decoys while still producing a verifiable signature.
@@ -65,7 +74,7 @@ npx playwright install chromium
 npm run test:e2e:all
 ```
 
-The suite contains 51 TypeScript unit tests, 4 native-Python kit tests, and 29 production-browser tests. The browser total includes 27 functional/Challenge/reading checks and 2 full-state accessibility drives at desktop and phone width. Sixteen Tier A Challenge mutations cover the hidden class, signer mapping, transcript verification and redaction, link relation, query contract, scoring, lifecycle, and deterministic key-image condition. Every mutation must typecheck, change the production `index-<hash>.js` bundle, fail its named owner, restore the original bundle hash, and leave the committed source unchanged. The shared Pyodide runtime is self-hosted under this lab's Vite base and loads only on the first Run.
+The suite contains 56 TypeScript unit tests, 24 native-Python kit tests, and 33 production-browser tests. The browser total includes 31 functional/Challenge/reading checks and 2 full-state accessibility drives at desktop and phone width. Twenty Tier A Challenge mutations cover the hidden class, signer mapping, transcript verification and redaction, link relation, query contract, the no-argument rule, fresh rings in every game, result texts, scoring, lifecycle, and deterministic key-image condition. Every mutation must typecheck, change the production `index-<hash>.js` bundle, fail its named owner, restore the original bundle hash, and leave the committed source unchanged. The shared Pyodide runtime is self-hosted under this lab's Vite base and loads only on the first Run.
 
 ## Related Demos
 - [crypto-lab-blind-sign](https://systemslibrarian.github.io/crypto-lab-blind-sign/) — blind signatures and unlinkability, a neighboring privacy-preserving signature primitive.

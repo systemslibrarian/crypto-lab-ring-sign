@@ -2,17 +2,37 @@ import { mountStudentWorkspace, type StudentExercise } from 'crypto-lab-hidden-b
 import { createRingChallenge } from './ring-challenge';
 import { withReading } from './reading';
 
+// The take-home kit has the same files: python/starters/<exercise>.py and
+// python/solutions/<exercise>.py. A unit test keeps the two copies equal.
 export const SINGLE_STARTER = `def adversary(oracle) -> int:
     signature = oracle.signature()
-    # TODO: inspect only this verifier transcript, then guess signer 0 or 1.
+    # signature is a dict with what a verifier sees:
+    #   ring          the two members M1 and M2, each with "id" and "publicKeyHex"
+    #   c0Hex         the start value of the challenge chain
+    #   responsesHex  one response for each member, in ring order
+    #   keyImageHex   the key image of the signer's key
+    #   message       the signed text
+    # TODO: decide who signed. Return 0 for M1 or 1 for M2.
+    return 0
+`;
+
+export const SINGLE_SOLUTION = `def adversary(oracle) -> int:
+    signature = oracle.signature()
+    # No field names the signer, and both responses look like random numbers.
+    # To test whether keyImageHex belongs to M1's key or to M2's key, a program
+    # would have to solve the decisional Diffie-Hellman (DDH) problem on this
+    # curve, which is believed to be hard. So no known program beats a guess.
     _ = signature
     return 0
 `;
 
 export const LINKED_STARTER = `def adversary(oracle) -> int:
     pair = oracle.pair()
-    # TODO: return 0 for the same signing key or 1 for the other key.
-    _ = pair
+    reference = pair["reference"]  # signed by M1
+    challenge = pair["challenge"]  # signed by M1 (b = 0) or by M2 (b = 1)
+    # Each one is a dict with what a verifier sees:
+    # ring, c0Hex, responsesHex, keyImageHex and message.
+    # TODO: return 0 if the same key signed both, or 1 if M2 signed challenge.
     return 0
 `;
 
@@ -20,6 +40,9 @@ export const LINKED_SOLUTION = `def adversary(oracle) -> int:
     pair = oracle.pair()
     reference = pair["reference"]
     challenge = pair["challenge"]
+    # The key image I = x * Hp(P) depends only on the signer's key pair.
+    # A new message and new random numbers change c0 and the responses, not I.
+    # Same key image: the same key signed both (b = 0). Different: M2 signed (b = 1).
     return 0 if reference["keyImageHex"] == challenge["keyImageHex"] else 1
 `;
 
@@ -34,64 +57,60 @@ const jsLinked = `async function attack(oracle) {
   return pair.reference.keyImageHex === pair.challenge.keyImageHex ? 0 : 1;
 }`;
 
+const SUCCESS = 'Success rate is the share of games in which your answer equals the hidden bit b. Signed advantage is 2 × success rate − 1: 0 means no better than a coin, 1 means always right.';
+
 const exercises: StudentExercise<0 | 1>[] = [
   {
     id: 'single',
-    label: 'One signature: identify the signer',
-    description: 'Receive one verified two-member LSAG transcript and guess which member signed it.',
-    inputHint: 'Every trial samples a fresh two-member ring, a fair signer index, fresh signing randomness and a verified transcript.',
-    apiHint: 'signature() returns the copied verifier fields once. Return exactly 0 or 1; no signer index crosses the oracle boundary.',
-    metric: {
-      kind: 'distinguishing',
-      explanation: 'Success is the fraction of correct signer guesses; signed advantage is twice that rate minus one. The computational prediction is one half under the stated LSAG model.',
-    },
+    label: 'One signature: who signed?',
+    description: 'You get one valid ring signature from a ring of two members. Guess which member signed it.',
+    inputHint: 'Every game makes a new ring with fresh keys, flips a fair coin for the signer and uses fresh random numbers in the signature. The lab verifies the signature before your program gets it.',
+    apiHint: 'oracle.signature() returns one signature as a dict with ring, c0Hex, responsesHex, keyImageHex and message. Call it once, with no argument. Return 0 for M1 or 1 for M2.',
+    metric: { kind: 'distinguishing', explanation: SUCCESS },
     card: withReading('challenge', {
-      construction: 'A fresh honest two-member LSAG transcript with no prover-only signer field',
-      game: 'Guess the hidden signer index from the same copied fields an ordinary verifier receives.',
-      budget: 'One signature() call. Malformed, repeated or post-close calls fail the trial closed.',
-      predict: 'A constant guess succeeds exactly one half under the fair prior; LSAG signer ambiguity is a conditional computational claim, not a field-shape proof.',
+      construction: 'One LSAG ring signature, made by M1 or M2, as in Exhibit 1. You get what a verifier gets: the signer index is not in it.',
+      game: 'A fair coin picks b. M1 signs if b = 0, and M2 signs if b = 1. Your program returns its guess for b.',
+      budget: 'One call to signature(), with no argument.',
+      predict: 'Does any field of the signature show which member signed? What success rate do you expect from your best program?',
     }),
     starter: jsSingle,
     python: {
       starter: SINGLE_STARTER,
-      apiHint: 'def adversary(oracle) -> int calls signature() at most once and returns exact integer 0 or 1.',
+      apiHint: 'def adversary(oracle) -> int: call oracle.signature() once and return 0 (M1 signed) or 1 (M2 signed).',
     },
     worked: {
       source: jsSingle,
-      pythonSource: SINGLE_STARTER,
-      title: 'Use the fair-prior baseline',
-      prediction: 'Success exactly one half and signed advantage zero in expectation.',
-      explanation: 'The transcript contains no explicit signer field. The construction’s signer ambiguity is computational under its stated assumptions, so this exercise has no privileged transcript-only solution.',
+      pythonSource: SINGLE_SOLUTION,
+      title: 'Best known program: a guess',
+      prediction: 'Success rate near 50% and signed advantage near 0. No known program does better.',
+      explanation: 'The signer computes one response with the secret key, but it looks like a random number, like the other response. The key image comes from the signer’s key, but to test whose key it comes from you would have to solve the decisional Diffie–Hellman (DDH) problem on this curve. LSAG’s signer-ambiguity proof rests on this: it holds if DDH is hard and the hash functions behave like random functions. So a fixed guess is as good as any known program.',
     },
     createGame: () => createRingChallenge('single'),
   },
   {
     id: 'linked',
-    label: 'Two signatures: test linkability',
-    description: 'Receive a reference signature and a comparison signature, then decide whether the same key signed both.',
-    inputHint: 'Every trial samples a fresh two-member ring, a fair same-or-other class and fresh signing randomness. Both transcripts verify before exposure.',
-    apiHint: 'pair() returns reference and challenge verifier transcripts once. Return 0 for the same signing key or 1 for the other key.',
-    metric: {
-      kind: 'distinguishing',
-      explanation: 'Success is the fraction of correct same-or-other decisions; key-image equality gives exact success, so signed advantage is one.',
-    },
+    label: 'Two signatures: same key?',
+    description: 'You get two valid ring signatures over the same ring of two members. M1 made the first one. Decide whether M1 also made the second one, or M2 did.',
+    inputHint: 'Every game makes a new ring with fresh keys, flips a fair coin for the second signer and uses fresh random numbers in each signature. The lab verifies both signatures before your program gets them.',
+    apiHint: 'oracle.pair() returns a dict with two signatures: pair["reference"] and pair["challenge"]. Call it once, with no argument. Return 0 if the same key signed both, or 1 if M2 signed pair["challenge"].',
+    metric: { kind: 'distinguishing', explanation: SUCCESS },
     card: withReading('challenge', {
-      construction: 'Two verified LSAG transcripts over one fresh two-member ring',
-      game: 'Return whether the comparison signature uses the reference signer or the other ring member.',
-      budget: 'One pair() call. Malformed, repeated or post-close calls fail the trial closed.',
-      predict: 'The per-key images are equal exactly for the same signer in this generated game, so the known program succeeds on every valid trial.',
+      construction: 'Two LSAG ring signatures on different messages, over one ring of two members. M1 signs pair["reference"]. M1 or M2 signs pair["challenge"].',
+      game: 'A fair coin picks b. If b = 0, M1 signs pair["challenge"] too. If b = 1, M2 signs it. Your program returns its guess for b.',
+      budget: 'One call to pair(), with no argument.',
+      predict: 'Which field stays the same when one key signs twice, even with a new message and new random numbers? What success rate can a program reach with it?',
     }),
     starter: jsLinked,
     python: {
       starter: LINKED_STARTER,
-      apiHint: 'def adversary(oracle) -> int calls pair() at most once and returns 0 for equal key images or 1 for different key images.',
+      apiHint: 'def adversary(oracle) -> int: call oracle.pair() once and return 0 (the same key signed both) or 1 (M2 signed pair["challenge"]).',
     },
     worked: {
       source: jsLinked,
       pythonSource: LINKED_SOLUTION,
-      title: 'Compare the per-key images',
-      prediction: 'Success exactly 1 and signed advantage 1 for every valid generated trial.',
-      explanation: 'Fresh signing randomness changes the challenge and response scalars, but the same secret and public key reproduce the same per-key image.',
+      title: 'Compare the key images',
+      prediction: 'Success rate 100% and signed advantage 1 in every batch.',
+      explanation: 'The key image I = x·Hp(P) depends only on the signer’s secret key x and public key P. A new message and new random numbers change c0 and the responses, but not I. So the same key gives the same key image, and M2’s key gives a different one. This is how the ledger in Exhibit 2 finds a second spend. One signature still does not show who signed; two signatures show whether the same key signed twice.',
     },
     createGame: () => createRingChallenge('linked'),
   },
@@ -109,15 +128,15 @@ export function mountRingChallenge(panel: HTMLElement): { dispose(): void } {
     level: 'Intermediate',
     heading: 'Challenge',
     kicker: 'STUDENT-WRITTEN PYTHON',
-    goal: 'Measure the boundary between one-signature signer ambiguity and exact cross-signature linkability.',
-    intro: 'A single verifier transcript is designed to hide which ring member signed. A second signature changes the question: the stable key image reveals whether the same secret was used again. Run both games to see privacy within one ring proof and linkability across repeated use as separate measured properties.',
-    rules: 'Every trial samples a fair hidden class and fresh signing state. Only verified, copied verifier fields cross the boundary. Invalid input, repeated calls, exceptions and timeouts fail closed.',
+    goal: 'Find out what one ring signature hides and what two signatures show.',
+    intro: 'In Exhibit 1, what a verifier sees of a signature does not name the signer. Exhibit 2 showed that a ledger can still find a second spend by the same key. Here you test both claims with your own Python program. In the first exercise you get one signature and guess who signed it. In the second you get two signatures and decide whether the same secret key made both.',
+    rules: 'Every game makes a new ring of two members, M1 and M2, with fresh keys, and picks a hidden bit b with a fair coin. Your program may call the oracle once, with no argument, and must return 0 or 1. A second call, an argument, an error in your program or more than 4 seconds stops the run with an error; that game is not counted as a loss.',
     worlds: [
-      { label: 'b = 0', title: 'Member zero / same key', description: 'The single transcript uses member zero, or the comparison signature reuses the reference signer.' },
-      { label: 'b = 1', title: 'Member one / other key', description: 'The single transcript uses member one, or the comparison signature uses the other ring member.' },
+      { label: 'b = 0', title: 'M1 signed / same key', description: 'One signature: M1, the first ring member, signed it. Two signatures: M1 signed both.' },
+      { label: 'b = 1', title: 'M2 signed / other key', description: 'One signature: M2, the second ring member, signed it. Two signatures: M1 signed pair["reference"] and M2 signed pair["challenge"].' },
     ],
-    runtimeHint: 'Each browser trial generates real Ed25519 keys and LSAG transcripts, then verifies every transcript before Python sees a copied view. Python runs in a dedicated worker with an external deadline.',
-    traceHint: 'The transcript records only the public query and copied verifier fields. It never exports private keys or the prover-only signer index.',
+    runtimeHint: 'Every game makes real Ed25519 keys and LSAG signatures in your browser and verifies every signature before your program sees it. Your Python program runs in a separate sandbox, with a limit of 4 seconds per game.',
+    traceHint: 'The last game shows your oracle call and the result, including the hidden bit b. It never shows a private key.',
     languages: ['python'],
     defaultTrials: 50,
     maxTrials: 500,

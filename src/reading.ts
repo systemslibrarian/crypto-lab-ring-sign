@@ -45,8 +45,8 @@ export const READING_DATA = {
       { paper: 'lsag', why: 'The linked construction supplies the conditional security boundary for the LSAG-family comparison.' },
     ],
     challenge: [
-      { paper: 'lsag', why: 'Use the signer-ambiguity and linkability definitions to separate the single-transcript half baseline from exact cross-signature key-image linking.' },
-      { paper: 'rfc9380', why: 'Use the suite definition to understand how each public key is mapped before its per-key image is computed.' },
+      { paper: 'lsag', why: 'Its definitions of signer ambiguity and linkability say what one signature hides and what two signatures by the same key show.' },
+      { paper: 'rfc9380', why: 'Its hash_to_curve suite turns each public key P into the point Hp(P) that the key image uses.' },
     ],
   },
   labels: {

@@ -41,6 +41,12 @@ export function linkedSignerForBit(bit: 0 | 1): 0 | 1 {
   return bit === 0 ? 0 : 1;
 }
 
+/** The sentence shown under the result of a game; the kit's labkit/game.py writes the same. */
+export function resultDetail(mode: RingChallengeMode, guess: 0 | 1, bit: 0 | 1): string {
+  if (mode === 'single') return `Your guess was ${guess}; the hidden signer was ${bit === 0 ? 'M1' : 'M2'} (b = ${bit}).`;
+  return `Your guess was ${guess}; pair["challenge"] was signed by ${bit === 0 ? 'M1, the same key as pair["reference"]' : 'M2, the other key'} (b = ${bit}).`;
+}
+
 function noArgument(raw: unknown): boolean {
   return raw === undefined || raw === null || (Array.isArray(raw) && raw.length === 0);
 }
@@ -137,13 +143,13 @@ export async function createRingChallenge(
   if (mode === 'single') {
     oracles.signature = async (raw: unknown): Promise<WireValue> => {
       takeCall(raw, 'signature');
-      transcript.push({ method: 'signature', input: 'none', output: 'one verified two-member verifier transcript' });
+      transcript.push({ method: 'signature', input: 'none', output: 'one verified signature (ring of 2)' });
       return copyView(single!);
     };
   } else {
     oracles.pair = async (raw: unknown): Promise<WireValue> => {
       takeCall(raw, 'pair');
-      transcript.push({ method: 'pair', input: 'none', output: 'two verified two-member verifier transcripts' });
+      transcript.push({ method: 'pair', input: 'none', output: 'two verified signatures (ring of 2)' });
       return { reference: copyView(reference!), challenge: copyView(challenge!) };
     };
   }
@@ -157,10 +163,8 @@ export async function createRingChallenge(
       const won = guess === bit;
       return {
         won,
-        title: won ? 'Correct class' : 'Incorrect class',
-        detail: mode === 'single'
-          ? `Your guess was ${guess}; the hidden signer index was ${bit}.`
-          : `Your guess was ${guess}; the comparison signature was ${bit === 0 ? 'linked to the same key' : 'made by the other key'}.`,
+        title: won ? 'Correct guess' : 'Wrong guess',
+        detail: resultDetail(mode, guess, bit),
         queries: transcript.map((entry) => ({ ...entry })),
         distinguishing: { bit, guess },
         record: { construction: 'two-member LSAG', mode },
